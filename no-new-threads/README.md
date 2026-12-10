@@ -45,7 +45,7 @@ Every line except the last one in a block ends with a comma, and every block exc
 - `newsletterFormAction`: the form address from your email service, such as Buttondown or Mailchimp.
 - `discountCode`: the prize for winning Thrift Sweeper (now `SWEEP5`). Create the same code where people pay first (an eBay coded coupon in Seller Hub → Marketing → Coupons, or a Stripe promotion code). Leave it empty (`""`) to turn the prize and the daily limit off.
 - `discountText`: how the prize is described, e.g. `5% off`.
-- `sweeperTitle`: the game window's title while a prize is on (`Get 5% Off!`). It goes back to "Thrift Sweeper" when `discountCode` is empty.
+- `sweeperTitle`: the game's name on its window, desktop icon, Start menu and Buddy List while a prize is on (`Get 5% Off!`). It goes back to "Thrift Sweeper" when `discountCode` is empty.
 - `sweeperTriesPerDay`: how many games each visitor gets per day while a prize is on (2). It's counted in the visitor's browser, so it keeps things fair-ish, not secure.
 - `hours`: set this to `[]` if you're online only.
 - `marquee`, `nextDrop`, `shipping`, `returns`, `location`: the text the shop shows for each.

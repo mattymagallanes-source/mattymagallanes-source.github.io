@@ -150,7 +150,7 @@ function buddies(){
  const g=(t,rows)=>`<div class="grp">▾ ${t}</div>`+rows.join('');
  $('#blist').innerHTML=g(`Racks (${K.filter(n).length}/4)`,K.map(k=>`<button class="bud ${n(k)?'':'off'}" data-cat="${k}" data-jump><i></i>${RACKS[k]}<em>${n(k)}</em></button>`))+
   g('Staff (1/1)',[`<button class="bud" data-open="w-im"><i></i>Thrift_Clerk99</button>`])+
-  g('Fun (2)',[`<button class="bud" data-open="w-amp"><i></i>Snapster</button>`,`<button class="bud" data-open="w-mines"><i></i>Thrift Sweeper</button>`])+
+  g('Fun (2)',[`<button class="bud" data-open="w-amp"><i></i>Snapster</button>`,`<button class="bud" data-open="w-mines"><i></i><span class="mname">Thrift Sweeper</span></button>`])+
   g(`Offline (${P.filter(p=>p.sold).length})`,[`<button class="bud off" data-cat="sold" data-jump><i></i>Sold out<em>${P.filter(p=>p.sold).length}</em></button>`]);
 }
 
@@ -221,7 +221,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const prize=()=>!!S.discountCode,TRIES=()=>Math.max(1,parseInt(S.sweeperTriesPerDay)||2);
 function sday(){const r=store.get('nnt-sweep',null);return r&&r.d===today()?r:{d:today(),n:0,w:0}}
 function triesLeft(){return prize()?Math.max(0,TRIES()-sday().n):Infinity}
-function promo(){const el=$('#mpromo');if(!el)return;const tt=prize()&&S.sweeperTitle?S.sweeperTitle:'Thrift Sweeper',mw=$('#w-mines');if(mw.dataset.title!==tt){mw.dataset.title=tt;$('#mtitle').textContent=tt;mw.setAttribute('aria-label',tt+' game');tasks()}el.hidden=!prize();if(!prize())return;const L=triesLeft(),T=TRIES();
+function promo(){const el=$('#mpromo');if(!el)return;const tt=prize()&&S.sweeperTitle?S.sweeperTitle:'Thrift Sweeper',mw=$('#w-mines');$$('.mname').forEach(n=>n.textContent=tt);if(mw.dataset.title!==tt){mw.dataset.title=tt;$('#mtitle').textContent=tt;mw.setAttribute('aria-label',tt+' game');tasks()}el.hidden=!prize();if(!prize())return;const L=triesLeft(),T=TRIES();
  el.innerHTML=`<b>Win = ${esc(S.discountText||'a discount')}!</b><span class="hearts" aria-label="${L} of ${T} tries left today">${'♥'.repeat(L)}${'♡'.repeat(Math.max(0,T-L))} <span style="color:#000">${L?L+(L>1?' tries':' try')+' left today':'back tomorrow'}</span></span>`}
 function codeBox(){return `<p class="lcd" style="justify-content:center;margin:10px 0">${esc(S.discountCode)}</p><p style="text-align:center;margin:0 0 6px"><button class="btn" id="copycode">Copy code</button></p>`}
 function outOfTries(){const w=sday().w;dialog('Thrift Sweeper',w?`<p style="margin:0">You already won today! Your code for ${esc(S.discountText||'a discount')}:</p>${codeBox()}<p class="note">Enter it at checkout.</p>`:`<p style="margin:0">You're out of tries for today. Come back tomorrow for ${TRIES()} more chances at ${esc(S.discountText||'a discount')}!</p>`)}
