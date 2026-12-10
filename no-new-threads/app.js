@@ -7,7 +7,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'$'+Number(n||0).toFixed(Number(n)%1?2:0);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const RACKS={all:'All racks',tops:'Tops',bottoms:'Bottoms',outer:'Outerwear',acc:'Accessories',sold:'Sold out'};
-let P=[],LB=[],S={},bag=store.get('nnt-bag',[]),cat='all',view='shop',me=store.get('nnt-sn','Guest');
+let lastAdd=null,toastT=0,P=[],LB=[],S={},bag=store.get('nnt-bag',[]),cat='all',view='shop',me=store.get('nnt-sn','Guest');
 const byId=id=>P.find(p=>p.id===id);
 const pr=p=>p.price==null||p.price===''?'See eBay':money(p.price);
 const ebayStore=()=>S.ebay?'https://www.ebay.com/usr/'+encodeURIComponent(S.ebay.replace(/^@/,'')):'';
@@ -127,9 +127,10 @@ function bagItems(){bag=bag.filter(id=>byId(id));return bag.map(byId)}
 function bagUI(){
  const items=bagItems(),ok=items.filter(p=>!p.sold);
  $('#bagl').innerHTML=items.length?`<ul>${items.map(p=>`<li><span>${esc(p.name)}<br><small>Size ${esc(p.size)}${p.sold?' · <span class="err">sold to someone else</span>':''}</small></span><b>${pr(p)}</b>${!p.sold&&buyURL(p)&&items.length>1?`<a class="btn" href="${esc(buyURL(p))}" rel="noopener">${p.buyLink?'Pay':'eBay'}</a>`:''}<button class="btn x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')}</ul>`:'<p style="margin:10px;color:#555">Your bag is empty. Go dig through the racks.</p>';
- $('#sub').textContent=money(ok.reduce((s,p)=>s+Number(p.price||0),0));
+ {const priced=ok.filter(p=>p.price!=null&&p.price!==''),nP=ok.length-priced.length;$('#sub').textContent=!ok.length?money(0):!priced.length?'See eBay':money(priced.reduce((s,p)=>s+Number(p.price),0))+(nP?` + ${nP} on eBay`:'')}
  $$('.bagn').forEach(e=>e.textContent=bag.length);
  $('#checkout').disabled=!ok.length;$('#clear').disabled=!items.length;
+ $('#undo2').hidden=!(lastAdd&&bag.includes(lastAdd));
  $('#baghint').innerHTML=ok.length>1?`<p class="hint">Each piece is one of one, so each checks out on its own. Want one invoice and one shipping charge? ${contacts()?'Message us your bag: '+contacts():'Send us your bag in the Messenger.'} <button class="btn" id="copybag" style="margin-top:6px">Copy my bag list</button></p>`:'';
  store.set('nnt-bag',bag);
 }
@@ -270,7 +271,7 @@ document.addEventListener('click',e=>{
  if(d.go)go(d.go);
  if(d.cat){cat=d.cat;const ww=$('#w-web');if(ww.matches('.hidden,.min')||narrow())openW('w-web');if(view!=='shop')go('shop');else render();if('jump' in d)setTimeout(()=>{const r=$('#racks');if(r)r.scrollIntoView({behavior:'smooth'})},30)}
  if(d.item){if(location.hash==='#item-'+d.item)openItem(d.item);else location.hash='item-'+d.item}
- if(d.add){if(!bag.includes(d.add))bag.push(d.add);bagUI();render(1);refreshItem();if(!narrow())openW('w-bag');beep([[523,0,.08],[784,.08,.12]]);toast(d.add)}
+ if(d.add){if(!bag.includes(d.add))bag.push(d.add);lastAdd=d.add;bagUI();render(1);refreshItem();if(!narrow())openW('w-bag');beep([[523,0,.08],[784,.08,.12]]);toast(d.add)}
  if(d.rm){bag=bag.filter(i=>i!==d.rm);bagUI();if(view==='shop')render(1)}
  if(d.gal){const g=$('#gal');g.scrollBy({left:g.clientWidth*d.gal,behavior:'smooth'})}
  if('min' in d)hideW(t.closest('.win'),'min');
@@ -281,7 +282,7 @@ document.addEventListener('click',e=>{
  if('dclose' in d)$('#dlg').classList.remove('on');
  switch(t.id){
   case'back':history.back();break;case'fwd':history.forward();break;
-  case'undo':if(lastAdd){bag=bag.filter(i=>i!==lastAdd);bagUI();render(1);refreshItem();beep([[784,0,.08],[523,.08,.12]]);lastAdd=null}hideToast();break;
+  case'undo':case'undo2':if(lastAdd){bag=bag.filter(i=>i!==lastAdd);bagUI();render(1);refreshItem();lastAdd=null;bagUI();beep([[784,0,.08],[523,.08,.12]])}hideToast();break;
   case'toastx':hideToast();break;
   case'clear':bag=[];bagUI();render(1);break;
   case'checkout':checkout();break;
@@ -302,7 +303,6 @@ $('#avol').addEventListener('input',setVol);
 $('#aseek').addEventListener('input',e=>{if(TR[ti].src&&aud&&aud.duration){aud.currentTime=e.target.value/1000*aud.duration;$('#atime').textContent=mmss(aud.currentTime)}});
 document.addEventListener('keydown',e=>{const li=e.target.closest&&e.target.closest('li[data-trk]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();li.click()}});
 function refreshItem(){if(cur&&!$('#w-item').classList.contains('hidden')){const sc=$('#props').scrollTop;openItem(cur);$('#props').scrollTop=sc}}
-let lastAdd=null,toastT=0;
 function toast(id){const p=byId(id);if(!p)return;lastAdd=id;$('#toastm').textContent=`Added ${p.name} to your bag.`;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(hideToast,8000)}
 function hideToast(){$('#toast').hidden=true;clearTimeout(toastT)}
 function closeStart(){$('#smenu').classList.remove('open');$('#start').classList.remove('on');$('#start').setAttribute('aria-expanded','false')}
