@@ -9,6 +9,10 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const RACKS={all:'All racks',tops:'Tops',bottoms:'Bottoms',outer:'Outerwear',acc:'Accessories',sold:'Sold out'};
 let P=[],LB=[],S={},bag=store.get('nnt-bag',[]),cat='all',view='shop',me=store.get('nnt-sn','Guest');
 const byId=id=>P.find(p=>p.id===id);
+const pr=p=>p.price==null||p.price===''?'See eBay':money(p.price);
+const ebayStore=()=>S.ebay?'https://www.ebay.com/usr/'+encodeURIComponent(S.ebay.replace(/^@/,'')):'';
+const buyURL=p=>p.buyLink||p.ebayLink||ebayStore();
+const buyLabel=p=>p.buyLink?'Buy now':'Buy on eBay';
 const live=()=>P.filter(p=>!p.sold);
 
 /* ---------- drawings for pieces without photos ---------- */
@@ -49,10 +53,11 @@ const pic=(p,i=0)=>p.photos&&p.photos[i]?`<img src="${esc(p.photos[i])}" alt="${
 const spark=(l,t,d,s)=>`<svg class="spark" style="left:${l}%;top:${t}%;animation-delay:${d}s;width:${s}px;height:${s}px" aria-hidden="true"><use href="#sp"/></svg>`;
 function card(p){
  const inBag=bag.includes(p.id);
- return `<article class="card"><button class="ph sunk" data-item="${esc(p.id)}" aria-label="View ${esc(p.name)}">${pic(p)}<span class="yr">${esc(p.era)}</span>${p.sold?'<span class="so">Sold out</span>':''}</button><h3><button data-item="${esc(p.id)}">${esc(p.name)}</button></h3><div class="meta"><span>Size ${esc(p.size)}</span><b>${money(p.price)}</b></div><button class="btn" data-add="${esc(p.id)}" ${p.sold||inBag?'disabled':''}>${p.sold?'Gone forever':inBag?'In your bag ✓':'Add to bag'}</button></article>`;
+ return `<article class="card"><button class="ph sunk" data-item="${esc(p.id)}" aria-label="View ${esc(p.name)}">${pic(p)}${p.era?`<span class="yr">${esc(p.era)}</span>`:''}${p.sold?'<span class="so">Sold out</span>':''}</button><h3><button data-item="${esc(p.id)}">${esc(p.name)}</button></h3><div class="meta"><span>Size ${esc(p.size)}</span><b>${pr(p)}</b></div><button class="btn" data-add="${esc(p.id)}" ${p.sold||inBag?'disabled':''}>${p.sold?'Gone forever':inBag?'In your bag ✓':'Add to bag'}</button></article>`;
 }
 function contacts(){
  const l=[];
+ if(S.ebay)l.push(`eBay <a href="${esc(ebayStore())}" rel="noopener">${esc(S.ebay.replace(/^@/,''))}</a>`);
  if(S.instagram)l.push(`Instagram <a href="https://instagram.com/${esc(S.instagram.replace(/^@/,''))}" rel="noopener">@${esc(S.instagram.replace(/^@/,''))}</a>`);
  if(S.tiktok)l.push(`TikTok <a href="https://www.tiktok.com/@${esc(S.tiktok.replace(/^@/,''))}" rel="noopener">@${esc(S.tiktok.replace(/^@/,''))}</a>`);
  if(S.email)l.push(`email <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`);
@@ -74,7 +79,7 @@ const V={
  },
  lookbook(){
   const L=LB.map(l=>({t:l.title,ps:(l.items||[]).map(byId).filter(Boolean)})).filter(l=>l.ps.length);
-  return `<section class="sec"><h2>Lookbook</h2><p class="lede">Fits put together from what's on the racks. Tap a piece to see it.</p><div class="looks">${L.map(l=>`<article class="look raise"><div class="stage sunk">${l.ps.slice(0,2).map(p=>`<button class="ph" style="all:unset;cursor:pointer" data-item="${esc(p.id)}">${pic(p)}</button>`).join('')}</div><p><b>${esc(l.t)}</b><br>${l.ps.map(p=>`<a href="#item-${esc(p.id)}">${esc(p.name)}</a> ${p.sold?'(sold)':money(p.price)}`).join(' + ')}</p></article>`).join('')||'<p>New fits coming soon.</p>'}</div></section>${foot()}`;
+  return `<section class="sec"><h2>Lookbook</h2><p class="lede">Fits put together from what's on the racks. Tap a piece to see it.</p><div class="looks">${L.map(l=>`<article class="look raise"><div class="stage sunk">${l.ps.slice(0,2).map(p=>`<button class="ph" style="all:unset;cursor:pointer" data-item="${esc(p.id)}">${pic(p)}</button>`).join('')}</div><p><b>${esc(l.t)}</b><br>${l.ps.map(p=>`<a href="#item-${esc(p.id)}">${esc(p.name)}</a> ${p.sold?'(sold)':pr(p)}`).join(' + ')}</p></article>`).join('')||'<p>New fits coming soon.</p>'}</div></section>${foot()}`;
  },
  about(){
   return `<section class="sec"><h2>About the shop</h2><p class="lede">No New Threads is a vintage store for the decade between dial-up and flip phones. We dig through estate sales, bins and basements for track jackets, baggy denim, baby tees and the accessories your older cousin wore to the mall.</p>
@@ -108,11 +113,11 @@ function openItem(id){
  $('#props').innerHTML=`<div class="gal sunk" id="gal" tabindex="0" aria-label="Photos">${ph.map((_,i)=>`<div>${pic(p,i)}</div>`).join('')}</div>
  ${ph.length>1?`<div class="galnav"><button class="btn" data-gal="-1">◀ Prev</button><small>${ph.length} photos</small><button class="btn" data-gal="1">Next ▶</button></div>`:''}
  <div><h2>${esc(p.name)}</h2></div>
- <dl class="kv"><dt>Price</dt><dd>${money(p.price)}</dd><dt>Tag size</dt><dd>${esc(p.size)}</dd><dt>Era</dt><dd>${esc(p.era)}</dd><dt>Status</dt><dd>${p.sold?'Sold':'Available, one of one'}</dd></dl>
+ <dl class="kv"><dt>Price</dt><dd>${pr(p)}</dd><dt>Tag size</dt><dd>${esc(p.size)}</dd>${p.era?`<dt>Era</dt><dd>${esc(p.era)}</dd>`:''}<dt>Status</dt><dd>${p.sold?'Sold':'Available, one of one'}</dd></dl>
  ${M.length?`<fieldset><legend>Measurements, taken flat</legend><dl class="kv">${M.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></fieldset>`:''}
  ${p.condition?`<fieldset><legend>Condition</legend><p>${esc(p.condition)}</p></fieldset>`:''}
  ${p.details?`<fieldset><legend>Details</legend><p>${esc(p.details)}</p></fieldset>`:''}
- <div class="acts2"><button class="btn" id="share">Copy link</button>${p.sold?'<button class="btn" disabled>Sold out</button>':`<button class="btn" data-add="${esc(p.id)}" ${inBag?'disabled':''}>${inBag?'In your bag ✓':'Add to bag'}</button>${p.buyLink?`<a class="btn" href="${esc(p.buyLink)}"><b>Buy now</b></a>`:''}`}</div>`;
+ <div class="acts2"><button class="btn" id="share">Copy link</button>${p.sold?'<button class="btn" disabled>Sold out</button>':`<button class="btn" data-add="${esc(p.id)}" ${inBag?'disabled':''}>${inBag?'In your bag ✓':'Add to bag'}</button>${buyURL(p)?`<a class="btn" href="${esc(buyURL(p))}" rel="noopener"><b>${buyLabel(p)}</b></a>`:''}`}</div>`;
  openW('w-item');$('#props').scrollTop=0;
 }
 function closeItem(){if(location.hash.startsWith('#item-'))history.replaceState(null,'',location.pathname+location.search+(view==='shop'?'':'#'+view))}
@@ -121,7 +126,7 @@ function closeItem(){if(location.hash.startsWith('#item-'))history.replaceState(
 function bagItems(){bag=bag.filter(id=>byId(id));return bag.map(byId)}
 function bagUI(){
  const items=bagItems(),ok=items.filter(p=>!p.sold);
- $('#bagl').innerHTML=items.length?`<ul>${items.map(p=>`<li><span>${esc(p.name)}<br><small>Size ${esc(p.size)}${p.sold?' · <span class="err">sold to someone else</span>':''}</small></span><b>${money(p.price)}</b>${!p.sold&&p.buyLink&&items.length>1?`<a class="btn" href="${esc(p.buyLink)}">Pay</a>`:''}<button class="btn x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')}</ul>`:'<p style="margin:10px;color:#555">Your bag is empty. Go dig through the racks.</p>';
+ $('#bagl').innerHTML=items.length?`<ul>${items.map(p=>`<li><span>${esc(p.name)}<br><small>Size ${esc(p.size)}${p.sold?' · <span class="err">sold to someone else</span>':''}</small></span><b>${pr(p)}</b>${!p.sold&&buyURL(p)&&items.length>1?`<a class="btn" href="${esc(buyURL(p))}" rel="noopener">${p.buyLink?'Pay':'eBay'}</a>`:''}<button class="btn x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')}</ul>`:'<p style="margin:10px;color:#555">Your bag is empty. Go dig through the racks.</p>';
  $('#sub').textContent=money(ok.reduce((s,p)=>s+Number(p.price||0),0));
  $$('.bagn').forEach(e=>e.textContent=bag.length);
  $('#checkout').disabled=!ok.length;$('#clear').disabled=!items.length;
@@ -130,10 +135,10 @@ function bagUI(){
 }
 function checkout(){
  const ok=bagItems().filter(p=>!p.sold);if(!ok.length)return;
- if(ok.length===1&&ok[0].buyLink){location.href=ok[0].buyLink;return}
- const linked=ok.filter(p=>p.buyLink);
+ if(ok.length===1&&buyURL(ok[0])){location.href=buyURL(ok[0]);return}
+ const linked=ok.filter(buyURL);
  if(!linked.length)return dialog('Check out',`<p style="margin:0">Online checkout isn't switched on yet.${contacts()?' To buy now, message us: '+contacts():''}</p>`);
- dialog('Check out',`<p style="margin:0 0 8px">Each piece has its own checkout. Pay for each one:</p>${ok.map(p=>`<p style="margin:0 0 6px">${p.buyLink?`<a class="btn" href="${esc(p.buyLink)}">Pay ${money(p.price)}</a>`:'<i>message us</i>'} ${esc(p.name)}</p>`).join('')}${contacts()?`<p class="note">Or message us for one combined invoice: ${contacts()}</p>`:''}`);
+ dialog('Check out',`<p style="margin:0 0 8px">Each piece has its own checkout. Pay for each one:</p>${ok.map(p=>`<p style="margin:0 0 6px">${buyURL(p)?`<a class="btn" href="${esc(buyURL(p))}" rel="noopener">${p.buyLink?'Pay '+pr(p):'Buy on eBay'}</a>`:'<i>message us</i>'} ${esc(p.name)}</p>`).join('')}${contacts()?`<p class="note">Or message us for one combined invoice: ${contacts()}</p>`:''}`);
 }
 function dialog(t,html){$('#dlgt').textContent=t;$('#dlgm').innerHTML=html;$('#dlg').classList.add('on');$('#dlg .acts .btn').focus()}
 async function copy(txt,btn){try{await navigator.clipboard.writeText(txt);btn.textContent='Copied ✓'}catch(e){btn.textContent='Copy failed';dialog('Copy',`<p style="margin:0;white-space:pre-wrap">${esc(txt)}</p>`)}}
@@ -262,7 +267,7 @@ document.addEventListener('click',e=>{
   case'back':history.back();break;case'fwd':history.forward();break;
   case'clear':bag=[];bagUI();render(1);break;
   case'checkout':checkout();break;
-  case'copybag':copy('Hi! I\'d like to buy these together:\n'+bagItems().filter(p=>!p.sold).map(p=>`- ${p.name} (${money(p.price)}) https://nonewthreads.shop/#item-${p.id}`).join('\n'),t);break;
+  case'copybag':copy('Hi! I\'d like to buy these together:\n'+bagItems().filter(p=>!p.sold).map(p=>`- ${p.name} (${pr(p)}) https://nonewthreads.shop/#item-${p.id}`).join('\n'),t);break;
   case'share':copy('https://nonewthreads.shop/#item-'+cur,t);break;
   case'mute':muted=!muted;store.set('nnt-mute',muted);vol();break;
   case'aplay':playing?stopAmp():playAmp();break;

@@ -29,6 +29,8 @@ Copy one product block (from `{` to `},`) and change the values:
 - **photos**: upload pictures into the `photos` folder (GitHub: **Add file → Upload files**). Square JPGs about 1200 px wide and under 300 KB look best. The first photo shows on the rack. Leave it as `[]` to show a drawing instead. A drawing needs a `"drawing"` line like the sample products have.
 - **measurements**: add as many as you like, in the form `"Label": "value"`.
 - **buyLink**: the item's Stripe payment link. Leave it as `""` until you have one.
+- **ebayLink** (optional): the item's eBay listing, such as `"https://www.ebay.com/itm/860214075708"`. When a piece has no `buyLink`, its **Buy on eBay** button goes here. Without an `ebayLink`, the button goes to your eBay store.
+- **price**: a number such as `60` or `69.99`. Use `null` to show "See eBay" instead of a price.
 - **When it sells**: change `"sold": false` to `"sold": true`. It moves to the Sold Out Bin.
 
 Every line except the last one in a block ends with a comma, and every block except the last one in the list ends with `},`. If you get this wrong, the site shows a "page cannot be displayed" message that names the file with the typo.
@@ -38,6 +40,7 @@ Every line except the last one in a block ends with a comma, and every block exc
 ## Shop details (`settings.json`)
 
 - `sampleMode`: set this to `false` once the sample products are gone. That removes the "samples" note in the footer.
+- `ebay`: your eBay username. It powers the Buy on eBay buttons and shows in the footer.
 - `email`, `instagram`, `tiktok`: these show in the footer, the FAQ, the bag and the Messenger. Leave a value as `""` to hide it.
 - `newsletterFormAction`: the form address from your email service, such as Buttondown or Mailchimp.
 - `discountCode`: the prize for winning Thrift Sweeper. Create the same code in Stripe first.

@@ -1,5 +1,6 @@
 {
-  "sampleMode": true,
+  "sampleMode": false,
+  "ebay": "nonewthreads",
   "email": "",
   "instagram": "",
   "tiktok": "",
@@ -7,20 +8,15 @@
   "newsletterEmailField": "email",
   "discountCode": "",
   "discountText": "10% off your next piece",
-  "nextDrop": "Friday at 7pm",
-  "shipping": "Ships in 1 to 2 business days.",
-  "returns": "Every piece is one of one, so sales are final. If something arrives not as described, message us within 7 days.",
+  "nextDrop": "soon",
+  "shipping": "Ships within the US. The shipping cost shows at checkout.",
+  "returns": "Every piece is one of one, so all sales are final.",
   "marquee": [
-    "New drop Friday at 7pm",
+    "Vintage band, tour, sports and wrestling tees",
     "Every piece is one of one",
-    "Bundle 2+ pieces? Message us for one invoice and one shipping charge",
-    "Find the hidden code in Thrift Sweeper"
+    "Shop us on eBay: nonewthreads",
+    "Bored? Play Thrift Sweeper on the desktop"
   ],
   "location": "Online shop",
-  "hours": [
-    ["Mon to Wed", "Closed"],
-    ["Thu to Fri", "12pm to 8pm"],
-    ["Saturday", "11am to 7pm"],
-    ["Sunday", "12pm to 5pm"]
-  ]
+  "hours": []
 }
