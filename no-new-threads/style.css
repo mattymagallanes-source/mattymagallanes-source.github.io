@@ -3,7 +3,7 @@
    PICTURE: the desktop itself; inside the browser, a sky-and-sparkle hero with a chrome wordmark and a drawn windbreaker.
    COLOUR and TYPE: desktop teal, system gray, title-bar navy; store accents bubblegum pink, cyber blue, butter. Tahoma chrome, Bungee wordmark, Comic Neue chat, VT323 counters.
    LAYOUT: overlapping draggable windows on a desktop above 900px; below it one window at a time fills the screen and the taskbar switches between them. */
-:root{color-scheme:light;--teal:#008080;--g:#c0c0c0;--gd:#808080;--gl:#dfdfdf;--nv:#000080;--nv2:#1084d0;--pink:#ff4fb5;--blue:#3ad0ff;--butter:#fff36b;--ink:#111}
+:root{--rc:280px;color-scheme:light;--teal:#008080;--g:#c0c0c0;--gd:#808080;--gl:#dfdfdf;--nv:#000080;--nv2:#1084d0;--pink:#ff4fb5;--blue:#3ad0ff;--butter:#fff36b;--ink:#111}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--teal);color:var(--ink);font:13px/1.4 Tahoma,"Segoe UI",Verdana,sans-serif;overflow-x:clip;-webkit-font-smoothing:none}
@@ -30,7 +30,7 @@ input[type=text],input[type=email],textarea{background:#fff;border:0;padding:6px
 .tb button:active{padding:1px 0 0 1px}
 .menu{display:flex;flex-wrap:wrap;gap:2px;padding:2px 0}.menu span{padding:2px 7px}.menu u{text-decoration:underline}
 /* browser */
-#w-web{left:104px;top:14px;width:min(900px,calc(100% - 410px));height:calc(100% - 28px)}
+#w-web{left:104px;top:14px;width:calc(100% - 104px - var(--rc) - 42px);height:calc(100% - 28px)}
 .tools{display:flex;flex-wrap:wrap;gap:4px;padding:4px 2px;border-top:1px solid var(--gd);border-bottom:1px solid #fff}
 .tools .btn{display:flex;align-items:center;gap:5px;padding-inline:9px}
 .addr{display:flex;align-items:center;gap:6px;padding:3px 2px 5px}
@@ -41,7 +41,7 @@ input[type=text],input[type=email],textarea{background:#fff;border:0;padding:6px
 .hero h1{margin:0;font:400 clamp(34px,6vw,62px)/.95 Bungee,Impact,sans-serif;background:linear-gradient(180deg,#fff 0,#e9eef5 38%,#7b8796 50%,#f6f8fb 62%,#aab4c2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #233;filter:drop-shadow(3px 3px 0 var(--pink));text-wrap:balance}
 .hero p{margin:12px 0 16px;font-size:16px;max-width:34ch;color:#123}
 .hero .cta{display:flex;flex-wrap:wrap;gap:8px}
-.hero .pic{position:relative;aspect-ratio:1;max-height:300px;justify-self:center;width:100%}
+.hero .pic{position:relative;aspect-ratio:1;max-height:clamp(180px,30vh,300px);justify-self:center;width:100%}
 .hero .pic svg{width:100%;height:100%}
 .spark{position:absolute;width:22px;height:22px;animation:tw 2.4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
@@ -77,7 +77,7 @@ dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0}
 .foot a{color:var(--blue)}.foot small{font-size:13px;color:#999}
 .ring{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ring a{color:var(--butter)}
 /* buddy list */
-#w-buddy{right:14px;top:14px;width:260px;height:min(520px,calc(100% - 340px));min-height:330px}
+#w-buddy{right:14px;top:14px;width:var(--rc);height:calc(56% - 21px)}
 .bl-head{display:grid;justify-items:center;padding:8px 6px 6px;background:linear-gradient(#fff,#ffe8f6);border:1px solid var(--gd)}
 .bl-head svg{width:64px;height:64px}.bl-head b{font:400 16px/1.2 Bungee,sans-serif;color:var(--nv)}
 .bl-head small{font-size:13px;color:#444}
@@ -89,7 +89,7 @@ dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0}
 .bud.off{color:var(--gd)}.bud.off i{background:#bbb}.bud em{margin-left:auto;font-style:normal;color:inherit;opacity:.75}
 .bl-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding-top:4px}.bl-bar .btn{padding-inline:4px}
 /* IM */
-#w-im{right:30px;bottom:14px;width:340px;height:310px}
+#w-im{right:14px;top:calc(56% + 7px);width:var(--rc);height:calc(44% - 21px)}
 .log{flex:1;overflow:auto;background:#fff;padding:8px;font:15px/1.35 "Comic Neue","Comic Sans MS",cursive}
 .log p{margin:0 0 6px;overflow-wrap:anywhere}.log .me b{color:#0000d0}.log .them b{color:#d00000}.log .sys{color:var(--gd);font:italic 13px Tahoma,sans-serif}
 .fmt{display:flex;gap:2px;padding:4px 0}.fmt span{width:26px;height:24px;display:grid;place-items:center;font-weight:700}
@@ -172,6 +172,12 @@ a.btn{display:inline-flex;align-items:center;color:#000;text-decoration:none}
 #saver{position:fixed;inset:0;background:#000;z-index:19000;display:none;overflow:hidden;cursor:none}
 #saver.on{display:block}#saver div{position:absolute;left:0;top:0;width:120px;height:120px;will-change:transform}#saver svg{width:100%;height:100%}
 .err{color:#900;font-weight:700}
+/* big monitors: wider side column, roomier racks, and the whole desktop scaled up like a higher-DPI screen */
+@media(min-width:1200px){:root{--rc:310px}.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@media(min-width:1600px){html{zoom:1.2}}
+@media(min-width:2100px){html{zoom:1.45}}
+@media(min-width:2700px){html{zoom:1.75}}
+@media(min-width:901px) and (max-height:620px){#w-buddy{height:calc(100% - 28px)}#w-im{top:auto;bottom:14px;right:calc(var(--rc) + 24px);height:300px}}
 @media(max-width:900px){
   #desk{bottom:40px}
   .icons{display:grid;grid-template-columns:repeat(auto-fill,88px);width:auto;right:8px;gap:10px}

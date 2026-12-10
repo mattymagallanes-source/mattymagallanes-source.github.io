@@ -159,9 +159,9 @@ W.forEach(w=>{
  const bar=w.querySelector('.tb');
  bar.addEventListener('pointerdown',e=>{
   if(narrow()||e.target.closest('button'))return;
-  const r=w.getBoundingClientRect(),d=$('#desk').getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+  const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,r=w.getBoundingClientRect(),d=$('#desk').getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
   bar.setPointerCapture(e.pointerId);
-  const mv=ev=>{const x=Math.max(80-r.width,Math.min(d.width-80,ev.clientX-d.left-ox)),y=Math.max(0,Math.min(d.height-30,ev.clientY-d.top-oy));Object.assign(w.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'})};
+  const mv=ev=>{const x=Math.max(80-r.width,Math.min(d.width-80,ev.clientX-d.left-ox)),y=Math.max(0,Math.min(d.height-30,ev.clientY-d.top-oy));Object.assign(w.style,{left:x/z+'px',top:y/z+'px',right:'auto',bottom:'auto'})};
   const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};
   bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);
  });
@@ -235,7 +235,7 @@ $('#signf').addEventListener('submit',e=>{
 
 /* ---------- screensaver ---------- */
 let idle=0,sv=null;
-function saverOn(){if(narrow()||matchMedia('(prefers-reduced-motion: reduce)').matches||sv)return;const el=$('#saver'),items=[{name:'No New Threads',drawing:{type:'spool'}}].concat(live().slice(0,6));el.innerHTML=items.map((p,i)=>`<div>${i?art(p):'<svg viewBox="0 0 32 32"><use href="#spool"/></svg>'}</div>`).join('');el.classList.add('on');const ds=[...el.children].map(d=>({d,x:Math.random()*(innerWidth-120),y:Math.random()*(innerHeight-120),vx:(Math.random()<.5?-1:1)*(1+Math.random()*1.5),vy:(Math.random()<.5?-1:1)*(1+Math.random()*1.5),r:0}));const t=performance.now();sv={t};const f=()=>{if(!sv)return;ds.forEach(o=>{o.x+=o.vx;o.y+=o.vy;if(o.x<0||o.x>innerWidth-120)o.vx*=-1;if(o.y<0||o.y>innerHeight-120)o.vy*=-1;o.r+=o.vx*.4;o.d.style.transform=`translate(${o.x}px,${o.y}px) rotate(${o.r}deg)`});requestAnimationFrame(f)};f()}
+function saverOn(){const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,VW=innerWidth/Z,VH=innerHeight/Z;if(narrow()||matchMedia('(prefers-reduced-motion: reduce)').matches||sv)return;const el=$('#saver'),items=[{name:'No New Threads',drawing:{type:'spool'}}].concat(live().slice(0,6));el.innerHTML=items.map((p,i)=>`<div>${i?art(p):'<svg viewBox="0 0 32 32"><use href="#spool"/></svg>'}</div>`).join('');el.classList.add('on');const ds=[...el.children].map(d=>({d,x:Math.random()*(VW-120),y:Math.random()*(VH-120),vx:(Math.random()<.5?-1:1)*(1+Math.random()*1.5),vy:(Math.random()<.5?-1:1)*(1+Math.random()*1.5),r:0}));const t=performance.now();sv={t};const f=()=>{if(!sv)return;ds.forEach(o=>{o.x+=o.vx;o.y+=o.vy;if(o.x<0||o.x>VW-120)o.vx*=-1;if(o.y<0||o.y>VH-120)o.vy*=-1;o.r+=o.vx*.4;o.d.style.transform=`translate(${o.x}px,${o.y}px) rotate(${o.r}deg)`});requestAnimationFrame(f)};f()}
 function wakeUp(){idle=0;if(sv&&performance.now()-sv.t>500){sv=null;$('#saver').classList.remove('on');$('#saver').innerHTML=''}}
 ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,wakeUp,{passive:true}));
 setInterval(()=>{if(++idle>=90)saverOn()},1000);
