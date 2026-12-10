@@ -46,3 +46,7 @@ Every line except the last one in a block ends with a comma, and every block exc
 - `discountCode`: the prize for winning Thrift Sweeper. Create the same code in Stripe first.
 - `hours`: set this to `[]` if you're online only.
 - `marquee`, `nextDrop`, `shipping`, `returns`, `location`: the text the shop shows for each.
+
+## If a change doesn't show up
+
+Browsers keep old copies of `app.js` and `style.css` for a while. After changing either file, bump the `?v=` number on its line in `index.html` (any new number works). Edits to `products.json` and `settings.json` show up without this.
