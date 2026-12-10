@@ -100,10 +100,11 @@
   <section class="win hidden" id="w-amp" data-title="Thread Amp" aria-label="Music player">
     <div class="tb"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg><b>Thread Amp</b><button class="btn" data-min aria-label="Minimize">_</button><button class="btn" data-close aria-label="Close">×</button></div>
     <div class="amp">
-      <div class="lcd" aria-live="polite"><span id="trk">1. Dial-Up Dreams</span><span id="atime">0:00</span></div>
+      <div class="lcd" aria-live="polite"><span id="trk">1. Midnight on Replay</span><span id="atime">0:00</span></div>
       <canvas id="viz" width="280" height="60" aria-hidden="true"></canvas>
       <div class="ampbtns"><button class="btn" id="aprev" aria-label="Previous track">⏮</button><button class="btn" id="aplay" aria-label="Play">▶</button><button class="btn" id="astop" aria-label="Stop">■</button><button class="btn" id="anext" aria-label="Next track">⏭</button></div>
-      <label>Volume <input type="range" id="avol" min="0" max="100" value="60"></label>
+      <label class="arow">Seek <input type="range" id="aseek" min="0" max="1000" value="0" aria-label="Seek"></label>
+      <label class="arow">Volume <input type="range" id="avol" min="0" max="100" value="60"></label>
       <ol id="alist"></ol>
     </div>
   </section>

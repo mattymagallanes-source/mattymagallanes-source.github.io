@@ -181,21 +181,37 @@ function beep(seq){if(muted)return;try{const t=actx().currentTime;seq.forEach(([
 const ding=()=>beep([[880,0,.12],[1320,.1,.18]]);
 function vol(){$('#vol').innerHTML=`<path d="M2 6h3l4-3v10L5 10H2z" fill="#ffe14d" stroke="#000"/>`+(muted?'<path d="M11 5l4 6M15 5l-4 6" stroke="#d00" stroke-width="1.6"/>':'<path d="M11 5q2 3 0 6M13 3q4 5 0 10" fill="none" stroke="#000"/>');$('#mute').setAttribute('aria-label',muted?'Sound off':'Sound on');setVol()}
 
-/* ---------- Thread Amp (music made live in the browser) ---------- */
+/* ---------- Thread Amp: your tracks first, then chiptunes made live in the browser ---------- */
 const TR=[
- {n:'Dial-Up Dreams',bpm:116,w:'square',bass:[36,0,48,0,36,0,48,0,41,0,53,0,43,0,55,0],lead:[72,0,76,79,0,76,72,0,77,0,81,0,79,0,74,0]},
- {n:'Mall Rat Groove',bpm:98,w:'triangle',bass:[33,0,0,45,0,33,0,0,38,0,0,50,0,40,0,0],lead:[69,0,72,0,76,0,74,72,0,67,0,71,74,0,72,0]},
- {n:'Butterfly Clip',bpm:132,w:'sawtooth',bass:[40,40,0,40,47,0,40,0,45,45,0,45,44,0,42,0],lead:[76,80,83,88,83,80,76,0,81,85,88,93,88,85,81,0]}
+ {n:'Midnight on Replay',src:'music/midnight-on-replay.mp3',len:213},
+ {n:'Hail to the Nobody',src:'music/hail-to-the-nobody.mp3',len:194},
+ {n:'Broken Angie',src:'music/broken-angie.mp3',len:303},
+ {n:'Initial D - Bach on the Rocks',src:'music/bach-on-the-rocks.mp3',len:204},
+ {n:'Louder Now',src:'music/louder-now.mp3',len:127},
+ {n:'Dial-Up Dreams (chiptune)',bpm:116,w:'square',bass:[36,0,48,0,36,0,48,0,41,0,53,0,43,0,55,0],lead:[72,0,76,79,0,76,72,0,77,0,81,0,79,0,74,0]},
+ {n:'Mall Rat Groove (chiptune)',bpm:98,w:'triangle',bass:[33,0,0,45,0,33,0,0,38,0,0,50,0,40,0,0],lead:[69,0,72,0,76,0,74,72,0,67,0,71,74,0,72,0]},
+ {n:'Butterfly Clip (chiptune)',bpm:132,w:'sawtooth',bass:[40,40,0,40,47,0,40,0,45,45,0,45,44,0,42,0],lead:[76,80,83,88,83,80,76,0,81,85,88,93,88,85,81,0]}
 ];
-let ti=0,playing=false,step=0,nextT=0,timer=0,t0=0,noise;
-const hz=m=>440*2**((m-69)/12);
+let ti=0,playing=false,step=0,nextT=0,timer=0,t0=0,noise,aud=null,srcNode=null;
+const hz=m=>440*2**((m-69)/12),mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function hit(t,v,d,f,type){const a=actx();if(!noise){noise=a.createBuffer(1,a.sampleRate*.3,a.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noise;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(master);s.start(t);s.stop(t+d+.02)}
 function kick(t){const a=actx(),o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(master);o.start(t);o.stop(t+.25)}
 function sched(){const a=actx(),T=TR[ti],dt=60/T.bpm/4;while(nextT<a.currentTime+.15){const s=step%16;if(s%4===0)kick(nextT);if(s%2)hit(nextT,.08,.04,7000,'highpass');if(s%8===4)hit(nextT,.22,.12,1600,'bandpass');if(T.bass[s])tone(hz(T.bass[s]),nextT,dt*.9,'square',.09);const L=T.lead[s];if(L&&(step%32<16||s%2===0))tone(hz(L),nextT,dt*1.4,T.w,.045);nextT+=dt;step++}}
-function playAmp(){try{const a=actx();if(playing)return;playing=true;step=0;nextT=a.currentTime+.05;t0=a.currentTime;timer=setInterval(sched,25);$('#aplay').textContent='❚❚';$('#aplay').setAttribute('aria-label','Pause');drawViz()}catch(e){}}
-function stopAmp(){playing=false;clearInterval(timer);$('#aplay').textContent='▶';$('#aplay').setAttribute('aria-label','Play')}
-function ampUI(){$('#trk').textContent=(ti+1)+'. '+TR[ti].n;$('#alist').innerHTML=TR.map((t,i)=>`<li class="${i===ti?'on':''}" data-trk="${i}">${t.n}</li>`).join('')}
-function drawViz(){const c=$('#viz'),x=c.getContext('2d'),W2=c.width,H=c.height;x.fillStyle='#000';x.fillRect(0,0,W2,H);if(ana){const d=new Uint8Array(ana.frequencyBinCount);ana.getByteFrequencyData(d);const n=20,bw=W2/n;for(let i=0;i<n;i++){const v=playing?d[i+1]/255:0,h=Math.max(2,v*H);for(let y=H-h;y<H;y+=4){x.fillStyle=y<H*.3?'#ff2020':y<H*.55?'#ffe14d':'#39ff14';x.fillRect(i*bw+1,y,bw-3,3)}}}if(playing){const s=Math.floor(actx().currentTime-t0);$('#atime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');requestAnimationFrame(drawViz)}}
+function audio(){
+ if(!aud){aud=new Audio();aud.preload='none';aud.addEventListener('ended',()=>skip(1,true));aud.addEventListener('error',()=>{if(TR[ti].src&&playing){stopAmp();$('#trk').textContent='Track could not load'}});aud.addEventListener('waiting',()=>{if(playing)$('#atime').textContent='…'})}
+ if(!srcNode){try{srcNode=actx().createMediaElementSource(aud);srcNode.connect(master)}catch(e){}}
+ return aud;
+}
+function ampBtn(){$('#aplay').textContent=playing?'❚❚':'▶';$('#aplay').setAttribute('aria-label',playing?'Pause':'Play')}
+function playAmp(){try{if(playing)return;const T=TR[ti],a=actx();playing=true;
+ if(T.src){const el=audio(),u=new URL(T.src,location.href).href;if(el.src!==u)el.src=T.src;el.play().catch(()=>{playing=false;ampBtn()})}
+ else{step=0;nextT=a.currentTime+.05;t0=a.currentTime;timer=setInterval(sched,25)}
+ ampBtn();drawViz()}catch(e){playing=false;ampBtn()}}
+function pauseAmp(){playing=false;clearInterval(timer);if(aud)aud.pause();ampBtn()}
+function stopAmp(){pauseAmp();if(aud&&aud.src){try{aud.currentTime=0}catch(e){}}$('#atime').textContent='0:00';$('#aseek').value=0}
+function skip(dir,auto){const was=playing||auto;stopAmp();ti=(ti+dir+TR.length)%TR.length;ampUI();if(was)playAmp()}
+function ampUI(){const T=TR[ti];$('#trk').textContent=(ti+1)+'. '+T.n;$('#aseek').disabled=!T.src;$('#alist').innerHTML=TR.map((t,i)=>`<li class="${i===ti?'on':''}" data-trk="${i}" tabindex="0"><span>${i+1}. ${esc(t.n)}</span><span>${t.len?mmss(t.len):'∞'}</span></li>`).join('')}
+function drawViz(){const c=$('#viz'),x=c.getContext('2d'),W2=c.width,H=c.height;x.fillStyle='#000';x.fillRect(0,0,W2,H);if(ana){const d=new Uint8Array(ana.frequencyBinCount);ana.getByteFrequencyData(d);const n=20,bw=W2/n;for(let i=0;i<n;i++){const v=playing?d[i+1]/255:0,h=Math.max(2,v*H);for(let y=H-h;y<H;y+=4){x.fillStyle=y<H*.3?'#ff2020':y<H*.55?'#ffe14d':'#39ff14';x.fillRect(i*bw+1,y,bw-3,3)}}}if(playing){const T=TR[ti];if(T.src&&aud){if(!aud.paused||aud.currentTime){$('#atime').textContent=mmss(aud.currentTime);if(aud.duration&&document.activeElement!==$('#aseek'))$('#aseek').value=Math.round(aud.currentTime/aud.duration*1000)}}else $('#atime').textContent=mmss(actx().currentTime-t0);requestAnimationFrame(drawViz)}}
 
 /* ---------- Thrift Sweeper ---------- */
 const N=9,MN=10;let board=[],mstate='new',flagMode=false,mt=0,mtimer=0;
@@ -260,7 +276,7 @@ document.addEventListener('click',e=>{
  if('min' in d)hideW(t.closest('.win'),'min');
  if('close' in d)hideW(t.closest('.win'),'hidden');
  if(d.task){const w=$('#'+d.task);if(w.classList.contains('min'))openW(w.id);else if(w.classList.contains('top')&&!narrow())hideW(w,'min');else openW(w.id)}
- if(d.trk){ti=+d.trk;ampUI();stopAmp();playAmp()}
+ if(d.trk){stopAmp();ti=+d.trk;ampUI();playAmp()}
  if(d.cell)clickCell(+d.cell,flagMode);
  if('dclose' in d)$('#dlg').classList.remove('on');
  switch(t.id){
@@ -270,9 +286,9 @@ document.addEventListener('click',e=>{
   case'copybag':copy('Hi! I\'d like to buy these together:\n'+bagItems().filter(p=>!p.sold).map(p=>`- ${p.name} (${pr(p)}) https://nonewthreads.shop/#item-${p.id}`).join('\n'),t);break;
   case'share':copy('https://nonewthreads.shop/#item-'+cur,t);break;
   case'mute':muted=!muted;store.set('nnt-mute',muted);vol();break;
-  case'aplay':playing?stopAmp():playAmp();break;
-  case'astop':stopAmp();$('#atime').textContent='0:00';break;
-  case'anext':case'aprev':ti=(ti+(t.id==='anext'?1:TR.length-1))%TR.length;ampUI();if(playing){stopAmp();playAmp()}break;
+  case'aplay':playing?pauseAmp():playAmp();break;
+  case'astop':stopAmp();break;
+  case'anext':case'aprev':skip(t.id==='anext'?1:-1);break;
   case'face':newGame();break;
   case'flag':flagMode=!flagMode;t.textContent='Flag: '+(flagMode?'on':'off');t.setAttribute('aria-pressed',flagMode);t.classList.toggle('on',flagMode);break;
   case'start':{const m=$('#smenu'),o=!m.classList.contains('open');m.classList.toggle('open',o);t.classList.toggle('on',o);t.setAttribute('aria-expanded',o);if(o)m.querySelector('button').focus();break}
@@ -281,6 +297,8 @@ document.addEventListener('click',e=>{
  if(t.closest('#smenu')&&t.id!=='shut')closeStart();
 });
 $('#avol').addEventListener('input',setVol);
+$('#aseek').addEventListener('input',e=>{if(TR[ti].src&&aud&&aud.duration){aud.currentTime=e.target.value/1000*aud.duration;$('#atime').textContent=mmss(aud.currentTime)}});
+document.addEventListener('keydown',e=>{const li=e.target.closest&&e.target.closest('li[data-trk]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();li.click()}});
 function closeStart(){$('#smenu').classList.remove('open');$('#start').classList.remove('on');$('#start').setAttribute('aria-expanded','false')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeStart();$('#dlg').classList.remove('on')}if(e.target.id==='gal'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();e.target.scrollBy({left:e.target.clientWidth*(e.key==='ArrowLeft'?-1:1),behavior:'smooth'})}});
 const startUp=()=>{$('#off').classList.remove('on');beep([[392,0,.15],[523,.15,.15],[659,.3,.15],[784,.45,.35]])};
