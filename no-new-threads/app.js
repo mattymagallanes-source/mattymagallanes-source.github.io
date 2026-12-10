@@ -217,19 +217,27 @@ function drawViz(){const c=$('#viz'),x=c.getContext('2d'),W2=c.width,H=c.height;
 /* ---------- Thrift Sweeper ---------- */
 const N=9,MN=10;let board=[],mstate='new',flagMode=false,mt=0,mtimer=0;
 const nb=i=>{const r=Math.floor(i/N),c=i%N,o=[];for(let dr=-1;dr<2;dr++)for(let dc=-1;dc<2;dc++){const R=r+dr,C=c+dc;if((dr||dc)&&R>=0&&R<N&&C>=0&&C<N)o.push(R*N+C)}return o};
-function newGame(){board=Array.from({length:N*N},()=>({m:0,o:0,f:0,n:0}));mstate='new';clearInterval(mtimer);mt=0;$('#face').textContent='☺';drawBoard()}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const prize=()=>!!S.discountCode,TRIES=()=>Math.max(1,parseInt(S.sweeperTriesPerDay)||2);
+function sday(){const r=store.get('nnt-sweep',null);return r&&r.d===today()?r:{d:today(),n:0,w:0}}
+function triesLeft(){return prize()?Math.max(0,TRIES()-sday().n):Infinity}
+function promo(){const el=$('#mpromo');if(!el)return;el.hidden=!prize();if(!prize())return;const L=triesLeft(),T=TRIES();
+ el.innerHTML=`<b>Win = ${esc(S.discountText||'a discount')}!</b><span class="hearts" aria-label="${L} of ${T} tries left today">${'♥'.repeat(L)}${'♡'.repeat(Math.max(0,T-L))} <span style="color:#000">${L?L+(L>1?' tries':' try')+' left today':'back tomorrow'}</span></span>`}
+function codeBox(){return `<p class="lcd" style="justify-content:center;margin:10px 0">${esc(S.discountCode)}</p><p style="text-align:center;margin:0 0 6px"><button class="btn" id="copycode">Copy code</button></p>`}
+function outOfTries(){const w=sday().w;dialog('Thrift Sweeper',w?`<p style="margin:0">You already won today! Your code for ${esc(S.discountText||'a discount')}:</p>${codeBox()}<p class="note">Enter it at checkout.</p>`:`<p style="margin:0">You're out of tries for today. Come back tomorrow for ${TRIES()} more chances at ${esc(S.discountText||'a discount')}!</p>`)}
+function newGame(){board=Array.from({length:N*N},()=>({m:0,o:0,f:0,n:0}));mstate='new';clearInterval(mtimer);mt=0;$('#face').textContent='☺';drawBoard();promo()}
 function plant(safe){const ban=new Set([safe,...nb(safe)]);let k=0;while(k<MN){const i=Math.floor(Math.random()*N*N);if(!ban.has(i)&&!board[i].m){board[i].m=1;k++}}board.forEach((c,i)=>c.n=nb(i).filter(j=>board[j].m).length)}
 function reveal(i){const st=[i];while(st.length){const j=st.pop(),c=board[j];if(c.o||c.f)continue;c.o=1;if(!c.n&&!c.m)st.push(...nb(j))}}
 function clickCell(i,flag){
  if(mstate==='won'||mstate==='lost')return;const c=board[i];
  if(flag){if(!c.o){c.f^=1;drawBoard()}return}
  if(c.f||c.o)return;
- if(mstate==='new'){plant(i);mstate='play';mtimer=setInterval(()=>{mt=Math.min(999,mt+1);$('#mtime').textContent=String(mt).padStart(3,'0')},1000)}
- if(c.m){c.boom=1;mstate='lost';board.forEach(x=>{if(x.m)x.o=1});clearInterval(mtimer);$('#face').textContent='☹';beep([[300,0,.2],[200,.18,.35]])}
+ if(mstate==='new'){if(!triesLeft()){outOfTries();return}if(prize()){const r=sday();r.n++;store.set('nnt-sweep',r);promo()}plant(i);mstate='play';mtimer=setInterval(()=>{mt=Math.min(999,mt+1);$('#mtime').textContent=String(mt).padStart(3,'0')},1000)}
+ if(c.m){c.boom=1;mstate='lost';board.forEach(x=>{if(x.m)x.o=1});clearInterval(mtimer);$('#face').textContent='☹';beep([[300,0,.2],[200,.18,.35]]);if(prize()){const L=triesLeft();setTimeout(()=>dialog('Moth!',L?`<p style="margin:0">A moth got the rack. You have ${L} more ${L>1?'tries':'try'} today. Click the smiley face to play again.</p>`:`<p style="margin:0">A moth got the rack, and that was your last try today. Come back tomorrow for ${TRIES()} more chances at ${esc(S.discountText||'a discount')}!</p>`),400)}}
  else{reveal(i);if(board.every(x=>x.m||x.o)){mstate='won';clearInterval(mtimer);board.forEach(x=>{if(x.m)x.f=1});$('#face').textContent='B)';beep([[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.3]]);setTimeout(won,300)}}
  drawBoard();
 }
-function won(){dialog('You cleared the rack!',S.discountCode?`<p style="margin:0">No moths in sight. Your code for ${esc(S.discountText||'a discount')}:</p><p class="lcd" style="justify-content:center;margin:10px 0">${esc(S.discountCode)}</p><p class="note">Enter it at checkout.</p>`:`<p style="margin:0">No moths in sight. Nice sweeping! Discount codes for winners are coming soon.</p>`)}
+function won(){if(prize()){const r=sday();r.w=1;store.set('nnt-sweep',r)}dialog('You cleared the rack!',prize()?`<p style="margin:0">No moths in sight. Your code for ${esc(S.discountText||'a discount')}:</p>${codeBox()}<p class="note">Enter it at checkout.</p>`:`<p style="margin:0">No moths in sight. Nice sweeping!</p>`)}
 function drawBoard(){
  const flags=board.filter(c=>c.f).length;$('#mleft').textContent=String(Math.max(0,MN-flags)).padStart(3,'0');if(mstate==='new')$('#mtime').textContent='000';
  $('#board').innerHTML=board.map((c,i)=>`<button class="cell ${c.o?'open':''} ${c.boom?'boom':''} ${c.o&&c.n&&!c.m?'n'+c.n:''}" data-cell="${i}" aria-label="Row ${Math.floor(i/N)+1} column ${i%N+1}${c.f?' flagged':c.o?(c.m?' moth':' '+c.n):''}">${c.f&&!(c.o&&c.m)?'<svg viewBox="0 0 20 20"><path d="M7 3v14M4 17h9" stroke="#000" stroke-width="2"/><path d="M8 3l8 4-8 4z" fill="#f00"/></svg>':c.o&&c.m?'<svg viewBox="0 0 32 32"><use href="#mothi"/></svg>':c.o&&c.n?c.n:''}</button>`).join('');
@@ -292,7 +300,8 @@ document.addEventListener('click',e=>{
   case'aplay':playing?pauseAmp():playAmp();break;
   case'astop':stopAmp();break;
   case'anext':case'aprev':skip(t.id==='anext'?1:-1);break;
-  case'face':newGame();break;
+  case'face':if(!triesLeft()&&mstate!=='play'){outOfTries();break}newGame();break;
+  case'copycode':copy(S.discountCode,t);break;
   case'flag':flagMode=!flagMode;t.textContent='Flag: '+(flagMode?'on':'off');t.setAttribute('aria-pressed',flagMode);t.classList.toggle('on',flagMode);break;
   case'start':{const m=$('#smenu'),o=!m.classList.contains('open');m.classList.toggle('open',o);t.classList.toggle('on',o);t.setAttribute('aria-expanded',o);if(o)m.querySelector('button').focus();break}
   case'shut':stopAmp();$('#off').classList.add('on');$('#off').focus();break;

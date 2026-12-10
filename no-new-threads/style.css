@@ -161,6 +161,7 @@ a.btn{display:inline-flex;align-items:center;color:#000;text-decoration:none}
 .amp ol{max-height:170px;overflow:auto}.amp ol{list-style:none;padding-left:6px}.amp ol li{cursor:pointer;padding:1px 4px;display:flex;gap:6px}.amp ol li span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amp ol li span+span{flex:none;padding-left:8px}.arow{display:grid;grid-template-columns:52px 1fr;align-items:center}.amp input[type=range]:disabled{opacity:.35}.amp ol li.on{color:#fff;background:#1c3cff}
 /* minesweeper */
 #w-mines{left:calc(50% - 150px);top:60px;width:auto}
+.mpromo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 6px 0;padding:4px 8px;background:#ffffe1;border:1px solid #000;font-size:12px}.mpromo b{color:#c0007a}.mpromo .hearts{color:#e0006e;letter-spacing:1px;white-space:nowrap}
 .mhead{display:flex;justify-content:space-between;align-items:center;padding:6px;margin:6px}
 .led{background:#000;color:#ff2020;font:30px/1 VT323,monospace;padding:0 4px;min-width:52px;text-align:right}
 #face{width:40px;height:40px;padding:0;font-size:22px;min-height:0}
