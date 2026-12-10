@@ -221,7 +221,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const prize=()=>!!S.discountCode,TRIES=()=>Math.max(1,parseInt(S.sweeperTriesPerDay)||2);
 function sday(){const r=store.get('nnt-sweep',null);return r&&r.d===today()?r:{d:today(),n:0,w:0}}
 function triesLeft(){return prize()?Math.max(0,TRIES()-sday().n):Infinity}
-function promo(){const el=$('#mpromo');if(!el)return;el.hidden=!prize();if(!prize())return;const L=triesLeft(),T=TRIES();
+function promo(){const el=$('#mpromo');if(!el)return;const tt=prize()&&S.sweeperTitle?S.sweeperTitle:'Thrift Sweeper',mw=$('#w-mines');if(mw.dataset.title!==tt){mw.dataset.title=tt;$('#mtitle').textContent=tt;mw.setAttribute('aria-label',tt+' game');tasks()}el.hidden=!prize();if(!prize())return;const L=triesLeft(),T=TRIES();
  el.innerHTML=`<b>Win = ${esc(S.discountText||'a discount')}!</b><span class="hearts" aria-label="${L} of ${T} tries left today">${'♥'.repeat(L)}${'♡'.repeat(Math.max(0,T-L))} <span style="color:#000">${L?L+(L>1?' tries':' try')+' left today':'back tomorrow'}</span></span>`}
 function codeBox(){return `<p class="lcd" style="justify-content:center;margin:10px 0">${esc(S.discountCode)}</p><p style="text-align:center;margin:0 0 6px"><button class="btn" id="copycode">Copy code</button></p>`}
 function outOfTries(){const w=sday().w;dialog('Thrift Sweeper',w?`<p style="margin:0">You already won today! Your code for ${esc(S.discountText||'a discount')}:</p>${codeBox()}<p class="note">Enter it at checkout.</p>`:`<p style="margin:0">You're out of tries for today. Come back tomorrow for ${TRIES()} more chances at ${esc(S.discountText||'a discount')}!</p>`)}
@@ -340,7 +340,7 @@ async function load(){
  const get=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error(f+' could not be loaded ('+r.status+')');const tx=await r.text();try{return JSON.parse(tx)}catch(err){throw new Error(f+' has a typo: '+err.message)}};
  try{const[pj,sj]=await Promise.all([get('products.json'),get('settings.json')]);P=(pj.products||[]).filter(p=>p&&p.id&&p.name);LB=pj.lookbook||[];S=sj||{}}
  catch(err){$('#page').innerHTML=`<div class="sec"><h2>This page cannot be displayed</h2><p class="err">${esc(err.message)}</p><p>Check the file for a missing comma or quote mark, then reload.</p></div>`;$('#stat').textContent='Error';return}
- buddies();bagUI();vol();ampUI();route();seo();
+ buddies();bagUI();vol();ampUI();route();seo();promo();
 }
 focusW($('#w-web'));if(!narrow())greet();
 window.addEventListener('hashchange',route);
