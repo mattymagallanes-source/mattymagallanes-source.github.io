@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Comic+Neue:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612100646">
+<link rel="stylesheet" href="style.css?v=202612100649">
 </head>
 <body>
 <div id="desk">
@@ -132,6 +132,7 @@
     <li><button data-open="w-amp"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg>Snapster</button></li>
     <li><button data-open="w-mines"><svg viewBox="0 0 32 32"><use href="#sweepi"/></svg>Thrift Sweeper</button></li>
     <li><button data-open="w-sign"><svg viewBox="0 0 32 32"><path d="M4 8h24v16H4z" fill="#fff" stroke="#000"/><path d="M4 8l12 9 12-9" fill="none" stroke="#000"/></svg>Sign On for drops</button></li>
+    <li><button id="saverbtn"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="18" fill="#000" stroke="#808080"/><text x="16" y="17" text-anchor="middle" font-size="8" font-weight="900" font-style="italic" fill="#ff4fb5" font-family="Arial">NNT</text><path d="M10 28h12M16 23v5" stroke="#000" stroke-width="2"/></svg>Screensaver</button></li>
     <li><hr></li>
     <li><button id="shut"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="18" fill="#c0c0c0" stroke="#000"/><rect x="7" y="9" width="18" height="12" fill="#000080"/><path d="M10 28h12" stroke="#000" stroke-width="3"/></svg>Shut Down…</button></li>
   </ul>
@@ -155,11 +156,11 @@
   <symbol id="folder" viewBox="0 0 32 32"><path d="M3 9h10l2 3h14v16H3z" fill="#ffe14d" stroke="#000"/><path d="M3 13h26" stroke="#c9a400"/></symbol>
   <symbol id="bin" viewBox="0 0 32 32"><path d="M8 8h16l-2 21H10z" fill="#dfe7ee" stroke="#000"/><path d="M6 8h20M13 5h6M12 12l1 14M16 12v14M20 12l-1 14" stroke="#000" fill="none"/></symbol>
   <symbol id="ampi" viewBox="0 0 32 32"><path d="M6 15C6 3 26 3 26 15" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/><rect x="9" y="6" width="14" height="3.5" rx="1" fill="#fff" stroke="#000" stroke-width="1.5"/><rect x="10.5" y="9.5" width="11" height="15" fill="#ff4fb5" stroke="#000" stroke-width="1.5"/><path d="M10.5 22.5h11" stroke="#c21f80" stroke-width=".8"/><rect x="9" y="24.5" width="14" height="3.5" rx="1" fill="#fff" stroke="#000" stroke-width="1.5"/><ellipse cx="14" cy="14.5" rx="1.7" ry="2.3" fill="#000"/><ellipse cx="18.2" cy="14.5" rx="1.7" ry="2.3" fill="#000"/><circle cx="14.5" cy="13.7" r=".6" fill="#fff"/><circle cx="18.7" cy="13.7" r=".6" fill="#fff"/><path d="M13.6 18.8q2.5 2.2 5 0" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round"/><rect x="3.2" y="12.5" width="5.6" height="9" rx="2.4" fill="#000"/><rect x="23.2" y="12.5" width="5.6" height="9" rx="2.4" fill="#000"/><rect x="4.6" y="14.5" width="2" height="5" rx="1" fill="#3ad0ff"/><rect x="25.4" y="14.5" width="2" height="5" rx="1" fill="#3ad0ff"/></symbol>
-  <symbol id="sweepi" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" fill="#c0c0c0"/><path d="M3 29V3h26" stroke="#fff" stroke-width="2" fill="none"/><path d="M3 29h26V3" stroke="#808080" stroke-width="2" fill="none"/><path d="M1 31V1h30v30z" stroke="#000" fill="none"/><path d="M16.5 7v15" stroke="#000" stroke-width="2"/><path d="M17.5 6.5 26 11l-8.5 4.5z" fill="#f00" stroke="#900" stroke-width=".8"/><path d="M12 22.5h9v2h3v2.5H9v-2.5h3z" fill="#000"/></symbol>
+  <symbol id="nntdvd" viewBox="0 0 320 150"><g fill="currentColor"> <g transform="translate(26 4) scale(.9) skewX(-16)">  <path d="M8 84 18 8h30l26 44 6-44h30l-10 76H70L44 40l-6 44z"/>  <path d="M110 84 120 8h30l26 44 6-44h30l-10 76h-30l-26-44-6 44z"/>  <path d="M218 8h86l-4 24h-28l-7 52h-30l7-52h-28z"/> </g> <path fill-rule="evenodd" d="M160 92c78 0 140 7 140 15s-62 15-140 15S20 115 20 107s62-15 140-15zm0 10c-17 0-30 2-30 5s13 5 30 5 30-2 30-5-13-5-30-5z"/> <text x="160" y="145" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" letter-spacing="9">THREADS</text></g></symbol><symbol id="sweepi" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" fill="#c0c0c0"/><path d="M3 29V3h26" stroke="#fff" stroke-width="2" fill="none"/><path d="M3 29h26V3" stroke="#808080" stroke-width="2" fill="none"/><path d="M1 31V1h30v30z" stroke="#000" fill="none"/><path d="M16.5 7v15" stroke="#000" stroke-width="2"/><path d="M17.5 6.5 26 11l-8.5 4.5z" fill="#f00" stroke="#900" stroke-width=".8"/><path d="M12 22.5h9v2h3v2.5H9v-2.5h3z" fill="#000"/></symbol>
   <symbol id="tag" viewBox="0 0 32 32"><path d="M4 16L16 4h12v12L16 28z" fill="#fff36b" stroke="#000"/><circle cx="22" cy="10" r="2.5" fill="#fff" stroke="#000"/></symbol>
   <symbol id="sp" viewBox="0 0 20 20"><path d="M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" fill="#fff"/></symbol>
   <linearGradient id="sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
 </defs></svg>
-<script src="app.js?v=202612100646"></script>
+<script src="app.js?v=202612100649"></script>
 </body>
 </html>

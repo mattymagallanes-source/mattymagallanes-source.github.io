@@ -265,8 +265,20 @@ $('#signf').addEventListener('submit',e=>{
 
 /* ---------- screensaver ---------- */
 let idle=0,sv=null;
-function saverOn(){const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,VW=innerWidth/Z,VH=innerHeight/Z;if(narrow()||matchMedia('(prefers-reduced-motion: reduce)').matches||sv)return;const el=$('#saver'),items=[{name:'No New Threads',drawing:{type:'spool'}}].concat(live().slice(0,6));el.innerHTML=items.map((p,i)=>`<div>${i?art(p):'<svg viewBox="0 0 32 32"><use href="#spool"/></svg>'}</div>`).join('');el.classList.add('on');const ds=[...el.children].map(d=>({d,x:Math.random()*(VW-120),y:Math.random()*(VH-120),vx:(Math.random()<.5?-1:1)*(1+Math.random()*1.5),vy:(Math.random()<.5?-1:1)*(1+Math.random()*1.5),r:0}));const t=performance.now();sv={t};const f=()=>{if(!sv)return;ds.forEach(o=>{o.x+=o.vx;o.y+=o.vy;if(o.x<0||o.x>VW-120)o.vx*=-1;if(o.y<0||o.y>VH-120)o.vy*=-1;o.r+=o.vx*.4;o.d.style.transform=`translate(${o.x}px,${o.y}px) rotate(${o.r}deg)`});requestAnimationFrame(f)};f()}
-function wakeUp(){idle=0;if(sv&&performance.now()-sv.t>500){sv=null;$('#saver').classList.remove('on');$('#saver').innerHTML=''}}
+const SVC=['#fff','#ff4fb5','#39ff14','#00e5ff','#ffe600','#b388ff','#ff7a00'];
+function saverOn(force){if(sv||(!force&&(narrow()||matchMedia('(prefers-reduced-motion: reduce)').matches)))return;const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,el=$('#saver');
+ el.innerHTML='<svg class="dvd" viewBox="0 0 320 150"><use href="#nntdvd"/></svg>';el.classList.add('on');const d=el.firstChild;
+ let ci=1,x,y,vx=(Math.random()<.5?-1:1),vy=(Math.random()<.5?-1:1),last=performance.now();d.style.color=SVC[ci];
+ const dims=()=>{const VW=innerWidth/Z,VH=innerHeight/Z,w=Math.round(Math.min(260,VW*.42));return{VW,VH,w,h:w*150/320,sp:Math.max(70,Math.min(VW,VH)*.16)}};
+ let D=dims();x=Math.random()*(D.VW-D.w);y=Math.random()*(D.VH-D.h);d.style.width=D.w+'px';
+ sv={t:last,resize:()=>{D=dims();d.style.width=D.w+'px'}};addEventListener('resize',sv.resize);
+ const f=now=>{if(!sv)return;const dt=Math.min(.05,(now-last)/1000);last=now;x+=vx*D.sp*dt;y+=vy*D.sp*dt;let hx=0,hy=0;
+  if(x<=0){x=0;vx=1;hx=1}else if(x>=D.VW-D.w){x=D.VW-D.w;vx=-1;hx=1}
+  if(y<=0){y=0;vy=1;hy=1}else if(y>=D.VH-D.h){y=D.VH-D.h;vy=-1;hy=1}
+  if(hx||hy){ci=(ci+1+Math.floor(Math.random()*(SVC.length-2)))%SVC.length;d.style.color=SVC[ci]}
+  if(hx&&hy){el.classList.remove('corner');void el.offsetWidth;el.classList.add('corner')}
+  d.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(f)};requestAnimationFrame(f)}
+function wakeUp(){idle=0;if(sv&&performance.now()-sv.t>800){removeEventListener('resize',sv.resize);sv=null;$('#saver').classList.remove('corner');$('#saver').classList.remove('on');$('#saver').innerHTML=''}}
 ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,wakeUp,{passive:true}));
 setInterval(()=>{if(++idle>=90)saverOn()},1000);
 
@@ -304,6 +316,7 @@ document.addEventListener('click',e=>{
   case'copycode':copy(S.discountCode,t);break;
   case'flag':flagMode=!flagMode;t.textContent='Flag: '+(flagMode?'on':'off');t.setAttribute('aria-pressed',flagMode);t.classList.toggle('on',flagMode);break;
   case'start':{const m=$('#smenu'),o=!m.classList.contains('open');m.classList.toggle('open',o);t.classList.toggle('on',o);t.setAttribute('aria-expanded',o);if(o)m.querySelector('button').focus();break}
+  case'saverbtn':closeStart();setTimeout(()=>saverOn(true),150);break;
   case'shut':stopAmp();$('#off').classList.add('on');$('#off').focus();break;
  }
  if(t.closest('#smenu')&&t.id!=='shut')closeStart();
