@@ -186,7 +186,7 @@ const TR=[
  {n:'Midnight on Replay',src:'music/midnight-on-replay.mp3',len:213},
  {n:'Hail to the Nobody',src:'music/hail-to-the-nobody.mp3',len:194},
  {n:'Broken Angie',src:'music/broken-angie.mp3',len:303},
- {n:'Initial D - Bach on the Rocks',src:'music/bach-on-the-rocks.mp3',len:204},
+ {n:'Bach on the Rocks',src:'music/bach-on-the-rocks.mp3',len:204},
  {n:'Louder Now',src:'music/louder-now.mp3',len:127},
  {n:'Dial-Up Dreams (chiptune)',bpm:116,w:'square',bass:[36,0,48,0,36,0,48,0,41,0,53,0,43,0,55,0],lead:[72,0,76,79,0,76,72,0,77,0,81,0,79,0,74,0]},
  {n:'Mall Rat Groove (chiptune)',bpm:98,w:'triangle',bass:[33,0,0,45,0,33,0,0,38,0,0,50,0,40,0,0],lead:[69,0,72,0,76,0,74,72,0,67,0,71,74,0,72,0]},
