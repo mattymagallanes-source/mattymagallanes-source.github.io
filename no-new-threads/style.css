@@ -148,7 +148,9 @@ a.btn{display:inline-flex;align-items:center;color:#000;text-decoration:none}
 .hint{background:#ffffe1;border:1px solid #000;padding:8px;font-size:13px;margin-top:8px}
 /* music player */
 #w-amp{left:130px;bottom:30px;width:330px;background:#2a2a35;color:#d8ffd0}
-#w-amp .tb{background:linear-gradient(90deg,#4a1b6b,#ff4fb5)}#w-amp:not(.top) .tb{background:linear-gradient(90deg,#555,#888)}
+#w-amp .tb{background:linear-gradient(90deg,#000,#3a3a3a 60%,#ff4fb5)}
+.snaphd{display:flex;align-items:center;gap:10px;background:#fff;color:#000;padding:6px 10px;border:2px solid #000;box-shadow:3px 3px 0 #ff4fb5}
+.snaphd svg{width:44px;height:44px;flex:none}.snaphd b{font:400 26px/1 Bungee,Impact,sans-serif;letter-spacing:.5px}.snaphd small{margin-left:auto;font:18px/1 VT323,monospace;color:#555;white-space:nowrap}#w-amp:not(.top) .tb{background:linear-gradient(90deg,#555,#888)}
 .amp{padding:8px;display:grid;gap:8px}
 .lcd{background:#000;color:#39ff14;font:22px/1 VT323,monospace;padding:6px 8px;display:flex;justify-content:space-between;gap:8px;border:2px inset #555;white-space:nowrap;overflow:hidden}
 .lcd span:first-child{overflow:hidden;text-overflow:ellipsis}
@@ -172,6 +174,10 @@ a.btn{display:inline-flex;align-items:center;color:#000;text-decoration:none}
 #saver{position:fixed;inset:0;background:#000;z-index:19000;display:none;overflow:hidden;cursor:none}
 #saver.on{display:block}#saver div{position:absolute;left:0;top:0;width:120px;height:120px;will-change:transform}#saver svg{width:100%;height:100%}
 .err{color:#900;font-weight:700}
+#toast{position:fixed;right:8px;bottom:48px;z-index:9998;display:flex;align-items:center;gap:8px;max-width:min(380px,calc(100vw - 16px));background:#ffffe1;border:1px solid #000;padding:8px 8px 8px 12px;box-shadow:3px 3px 0 rgba(0,0,0,.3);font-size:14px}
+#toast[hidden]{display:none}
+#toast::after{content:"";position:absolute;right:46px;bottom:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#000}
+#toast span{flex:1}#toast .btn{flex:none}#toastx{min-width:30px;padding-inline:8px}
 /* big monitors: wider side column, roomier racks, and the whole desktop scaled up like a higher-DPI screen */
 @media(min-width:1200px){:root{--rc:310px}.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 @media(min-width:1600px){html{zoom:1.2}}

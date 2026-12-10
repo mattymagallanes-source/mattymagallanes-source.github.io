@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Comic+Neue:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612100334">
+<link rel="stylesheet" href="style.css?v=202612100418">
 </head>
 <body>
 <div id="desk">
@@ -31,7 +31,7 @@
     <button class="ico" data-open="w-bag"><svg viewBox="0 0 32 32"><use href="#bagi"/></svg><span>My Bag</span></button>
     <button class="ico" data-open="w-web" data-go="lookbook"><svg viewBox="0 0 32 32"><use href="#folder"/></svg><span>Lookbook</span></button>
     <button class="ico" data-open="w-im"><svg viewBox="0 0 32 32"><use href="#spool"/></svg><span>Messenger</span></button>
-    <button class="ico" data-open="w-amp"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg><span>Thread Amp</span></button>
+    <button class="ico" data-open="w-amp"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg><span>Snapster</span></button>
     <button class="ico" data-open="w-mines"><svg viewBox="0 0 32 32"><use href="#mothi"/></svg><span>Thrift Sweeper</span></button>
     <button class="ico" data-open="w-web" data-cat="sold"><svg viewBox="0 0 32 32"><use href="#bin"/></svg><span>Sold Out Bin</span></button>
   </nav>
@@ -97,9 +97,10 @@
     </div>
   </section>
 
-  <section class="win hidden" id="w-amp" data-title="Thread Amp" aria-label="Music player">
-    <div class="tb"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg><b>Thread Amp</b><button class="btn" data-min aria-label="Minimize">_</button><button class="btn" data-close aria-label="Close">×</button></div>
+  <section class="win hidden" id="w-amp" data-title="Snapster" aria-label="Snapster music player">
+    <div class="tb"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg><b>Snapster</b><button class="btn" data-min aria-label="Minimize">_</button><button class="btn" data-close aria-label="Close">×</button></div>
     <div class="amp">
+      <div class="snaphd"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#ampi"/></svg><b>Snapster</b><small>shop radio</small></div>
       <div class="lcd" aria-live="polite"><span id="trk">1. Midnight on Replay</span><span id="atime">0:00</span></div>
       <canvas id="viz" width="280" height="60" aria-hidden="true"></canvas>
       <div class="ampbtns"><button class="btn" id="aprev" aria-label="Previous track">⏮</button><button class="btn" id="aplay" aria-label="Play">▶</button><button class="btn" id="astop" aria-label="Stop">■</button><button class="btn" id="anext" aria-label="Next track">⏭</button></div>
@@ -127,7 +128,7 @@
     <li><button data-go="about" data-open="w-web"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="25" fill="#fff" stroke="#000"/><path d="M9 10h14M9 15h14M9 20h10" stroke="#000"/></svg>About us</button></li>
     <li><button data-go="visit" data-open="w-web"><svg viewBox="0 0 32 32"><path d="M16 29s-9-9-9-16a9 9 0 0118 0c0 7-9 16-9 16z" fill="#ff4fb5" stroke="#000"/><circle cx="16" cy="13" r="3" fill="#fff" stroke="#000"/></svg>Shipping &amp; FAQ</button></li>
     <li><button data-open="w-im"><svg viewBox="0 0 32 32"><use href="#spool"/></svg>Messenger</button></li>
-    <li><button data-open="w-amp"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg>Thread Amp</button></li>
+    <li><button data-open="w-amp"><svg viewBox="0 0 32 32"><use href="#ampi"/></svg>Snapster</button></li>
     <li><button data-open="w-mines"><svg viewBox="0 0 32 32"><use href="#mothi"/></svg>Thrift Sweeper</button></li>
     <li><button data-open="w-sign"><svg viewBox="0 0 32 32"><path d="M4 8h24v16H4z" fill="#fff" stroke="#000"/><path d="M4 8l12 9 12-9" fill="none" stroke="#000"/></svg>Sign On for drops</button></li>
     <li><hr></li>
@@ -142,6 +143,7 @@
 </div>
 
 <div class="dlg" id="dlg"><section class="win top" role="dialog" aria-labelledby="dlgt"><div class="tb"><b id="dlgt">No New Threads</b><button class="btn" data-dclose aria-label="Close">×</button></div><div class="row"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#fff" stroke="#000"/><circle cx="16" cy="10" r="2"/><path d="M16 14v10" stroke="#000" stroke-width="3"/></svg><div id="dlgm"></div></div><div class="acts"><button class="btn" data-dclose style="min-width:80px">OK</button></div></section></div>
+<div id="toast" role="status" hidden><span id="toastm"></span><button class="btn" id="undo">Undo</button><button class="btn" id="toastx" aria-label="Dismiss">×</button></div>
 <div id="off" role="button" tabindex="0">It's now safe to turn off<br>your computer.<br><small style="font-size:.5em;color:#999">click to start up again</small></div>
 <div id="saver" aria-hidden="true"></div>
 
@@ -151,12 +153,12 @@
   <symbol id="bagi" viewBox="0 0 32 32"><path d="M6 11h20l-2 18H8z" fill="#ff4fb5" stroke="#000"/><path d="M11 11V8a5 5 0 0110 0v3" fill="none" stroke="#000" stroke-width="2"/><path d="M8 13h17" stroke="#fff" opacity=".6"/></symbol>
   <symbol id="folder" viewBox="0 0 32 32"><path d="M3 9h10l2 3h14v16H3z" fill="#ffe14d" stroke="#000"/><path d="M3 13h26" stroke="#c9a400"/></symbol>
   <symbol id="bin" viewBox="0 0 32 32"><path d="M8 8h16l-2 21H10z" fill="#dfe7ee" stroke="#000"/><path d="M6 8h20M13 5h6M12 12l1 14M16 12v14M20 12l-1 14" stroke="#000" fill="none"/></symbol>
-  <symbol id="ampi" viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="2" fill="#2a2a35" stroke="#000"/><rect x="6" y="10" width="20" height="5" fill="#000"/><path d="M8 14v-2M11 14v-3M14 14v-1M17 14v-3M20 14v-2M23 14v-1" stroke="#39ff14"/><circle cx="11" cy="20" r="2.5" fill="#ff4fb5"/><circle cx="21" cy="20" r="2.5" fill="#3ad0ff"/></symbol>
+  <symbol id="ampi" viewBox="0 0 32 32"><path d="M6 15C6 3 26 3 26 15" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/><rect x="9" y="6" width="14" height="3.5" rx="1" fill="#fff" stroke="#000" stroke-width="1.5"/><rect x="10.5" y="9.5" width="11" height="15" fill="#ff4fb5" stroke="#000" stroke-width="1.5"/><path d="M10.5 22.5h11" stroke="#c21f80" stroke-width=".8"/><rect x="9" y="24.5" width="14" height="3.5" rx="1" fill="#fff" stroke="#000" stroke-width="1.5"/><ellipse cx="14" cy="14.5" rx="1.7" ry="2.3" fill="#000"/><ellipse cx="18.2" cy="14.5" rx="1.7" ry="2.3" fill="#000"/><circle cx="14.5" cy="13.7" r=".6" fill="#fff"/><circle cx="18.7" cy="13.7" r=".6" fill="#fff"/><path d="M13.6 18.8q2.5 2.2 5 0" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round"/><rect x="3.2" y="12.5" width="5.6" height="9" rx="2.4" fill="#000"/><rect x="23.2" y="12.5" width="5.6" height="9" rx="2.4" fill="#000"/><rect x="4.6" y="14.5" width="2" height="5" rx="1" fill="#3ad0ff"/><rect x="25.4" y="14.5" width="2" height="5" rx="1" fill="#3ad0ff"/></symbol>
   <symbol id="mothi" viewBox="0 0 32 32"><path d="M16 9c-6-6-14-2-11 6 2 5 9 4 11 0zm0 0c6-6 14-2 11 6-2 5-9 4-11 0zM16 15c-5 2-8 8-4 10 2 1 4-4 4-6zm0 0c5 2 8 8 4 10-2 1-4-4-4-6z" fill="#b8a68a" stroke="#000"/><path d="M16 7v16M14 5l2 3 2-3" stroke="#000" fill="none" stroke-width="1.5"/></symbol>
   <symbol id="tag" viewBox="0 0 32 32"><path d="M4 16L16 4h12v12L16 28z" fill="#fff36b" stroke="#000"/><circle cx="22" cy="10" r="2.5" fill="#fff" stroke="#000"/></symbol>
   <symbol id="sp" viewBox="0 0 20 20"><path d="M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" fill="#fff"/></symbol>
   <linearGradient id="sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
 </defs></svg>
-<script src="app.js?v=202612100334"></script>
+<script src="app.js?v=202612100418"></script>
 </body>
 </html>

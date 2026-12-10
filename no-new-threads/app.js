@@ -149,7 +149,7 @@ function buddies(){
  const g=(t,rows)=>`<div class="grp">▾ ${t}</div>`+rows.join('');
  $('#blist').innerHTML=g(`Racks (${K.filter(n).length}/4)`,K.map(k=>`<button class="bud ${n(k)?'':'off'}" data-cat="${k}" data-jump><i></i>${RACKS[k]}<em>${n(k)}</em></button>`))+
   g('Staff (1/1)',[`<button class="bud" data-open="w-im"><i></i>Thrift_Clerk99</button>`])+
-  g('Fun (2)',[`<button class="bud" data-open="w-amp"><i></i>Thread Amp</button>`,`<button class="bud" data-open="w-mines"><i></i>Thrift Sweeper</button>`])+
+  g('Fun (2)',[`<button class="bud" data-open="w-amp"><i></i>Snapster</button>`,`<button class="bud" data-open="w-mines"><i></i>Thrift Sweeper</button>`])+
   g(`Offline (${P.filter(p=>p.sold).length})`,[`<button class="bud off" data-cat="sold" data-jump><i></i>Sold out<em>${P.filter(p=>p.sold).length}</em></button>`]);
 }
 
@@ -181,7 +181,7 @@ function beep(seq){if(muted)return;try{const t=actx().currentTime;seq.forEach(([
 const ding=()=>beep([[880,0,.12],[1320,.1,.18]]);
 function vol(){$('#vol').innerHTML=`<path d="M2 6h3l4-3v10L5 10H2z" fill="#ffe14d" stroke="#000"/>`+(muted?'<path d="M11 5l4 6M15 5l-4 6" stroke="#d00" stroke-width="1.6"/>':'<path d="M11 5q2 3 0 6M13 3q4 5 0 10" fill="none" stroke="#000"/>');$('#mute').setAttribute('aria-label',muted?'Sound off':'Sound on');setVol()}
 
-/* ---------- Thread Amp: your tracks first, then chiptunes made live in the browser ---------- */
+/* ---------- Snapster player: your tracks first, then chiptunes made live in the browser ---------- */
 const TR=[
  {n:'Midnight on Replay',src:'music/midnight-on-replay.mp3',len:213},
  {n:'Hail to the Nobody',src:'music/hail-to-the-nobody.mp3',len:194},
@@ -270,7 +270,7 @@ document.addEventListener('click',e=>{
  if(d.go)go(d.go);
  if(d.cat){cat=d.cat;const ww=$('#w-web');if(ww.matches('.hidden,.min')||narrow())openW('w-web');if(view!=='shop')go('shop');else render();if('jump' in d)setTimeout(()=>{const r=$('#racks');if(r)r.scrollIntoView({behavior:'smooth'})},30)}
  if(d.item){if(location.hash==='#item-'+d.item)openItem(d.item);else location.hash='item-'+d.item}
- if(d.add){if(!bag.includes(d.add))bag.push(d.add);bagUI();render(1);if(cur===d.add&&!$('#w-item').classList.contains('hidden'))openItem(d.add);if(!narrow())openW('w-bag');beep([[523,0,.08],[784,.08,.12]])}
+ if(d.add){if(!bag.includes(d.add))bag.push(d.add);bagUI();render(1);refreshItem();if(!narrow())openW('w-bag');beep([[523,0,.08],[784,.08,.12]]);toast(d.add)}
  if(d.rm){bag=bag.filter(i=>i!==d.rm);bagUI();if(view==='shop')render(1)}
  if(d.gal){const g=$('#gal');g.scrollBy({left:g.clientWidth*d.gal,behavior:'smooth'})}
  if('min' in d)hideW(t.closest('.win'),'min');
@@ -281,6 +281,8 @@ document.addEventListener('click',e=>{
  if('dclose' in d)$('#dlg').classList.remove('on');
  switch(t.id){
   case'back':history.back();break;case'fwd':history.forward();break;
+  case'undo':if(lastAdd){bag=bag.filter(i=>i!==lastAdd);bagUI();render(1);refreshItem();beep([[784,0,.08],[523,.08,.12]]);lastAdd=null}hideToast();break;
+  case'toastx':hideToast();break;
   case'clear':bag=[];bagUI();render(1);break;
   case'checkout':checkout();break;
   case'copybag':copy('Hi! I\'d like to buy these together:\n'+bagItems().filter(p=>!p.sold).map(p=>`- ${p.name} (${pr(p)}) https://nonewthreads.shop/#item-${p.id}`).join('\n'),t);break;
@@ -299,6 +301,10 @@ document.addEventListener('click',e=>{
 $('#avol').addEventListener('input',setVol);
 $('#aseek').addEventListener('input',e=>{if(TR[ti].src&&aud&&aud.duration){aud.currentTime=e.target.value/1000*aud.duration;$('#atime').textContent=mmss(aud.currentTime)}});
 document.addEventListener('keydown',e=>{const li=e.target.closest&&e.target.closest('li[data-trk]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();li.click()}});
+function refreshItem(){if(cur&&!$('#w-item').classList.contains('hidden')){const sc=$('#props').scrollTop;openItem(cur);$('#props').scrollTop=sc}}
+let lastAdd=null,toastT=0;
+function toast(id){const p=byId(id);if(!p)return;lastAdd=id;$('#toastm').textContent=`Added ${p.name} to your bag.`;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(hideToast,8000)}
+function hideToast(){$('#toast').hidden=true;clearTimeout(toastT)}
 function closeStart(){$('#smenu').classList.remove('open');$('#start').classList.remove('on');$('#start').setAttribute('aria-expanded','false')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeStart();$('#dlg').classList.remove('on')}if(e.target.id==='gal'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();e.target.scrollBy({left:e.target.clientWidth*(e.key==='ArrowLeft'?-1:1),behavior:'smooth'})}});
 const startUp=()=>{$('#off').classList.remove('on');beep([[392,0,.15],[523,.15,.15],[659,.3,.15],[784,.45,.35]])};
